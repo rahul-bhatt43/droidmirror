@@ -3,6 +3,7 @@ const path = require('path');
 const { spawn, exec } = require('child_process');
 const os = require('os');
 const fs = require('fs');
+const QRCode = require('qrcode');
 
 let mainWindow;
 let scrcpyProcess = null;
@@ -78,32 +79,25 @@ function runAdb(args) {
 async function getConnectedDevices() {
   try {
     const output = await runAdb('devices -l');
-    const lines = output.split('\n').slice(1); // skip header
-    const devices = [];
-    for (const line of lines) {
+    const lines = output.split('\n').slice(1);
+    const devicePromises = lines.map(async (line) => {
       const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith('*')) continue;
+      if (!trimmed || trimmed.startsWith('*')) return null;
       const parts = trimmed.split(/\s+/);
-      if (parts.length < 2) continue;
+      if (parts.length < 2 || parts[1] !== 'device') return null;
+      
       const serial = parts[0];
-      const state = parts[1];
-      if (state !== 'device') continue;
-
-      // Get model name
-      let model = serial;
-      try {
-        model = await runAdb(`-s ${serial} shell getprop ro.product.model`);
-      } catch (_) {}
-
-      let brand = '';
-      try {
-        brand = await runAdb(`-s ${serial} shell getprop ro.product.brand`);
-      } catch (_) {}
+      const [model, brand] = await Promise.all([
+        runAdb(`-s ${serial} shell getprop ro.product.model`).catch(() => serial),
+        runAdb(`-s ${serial} shell getprop ro.product.brand`).catch(() => ''),
+      ]);
 
       const connectionType = serial.includes(':') ? 'wifi' : 'usb';
-      devices.push({ serial, state, model: model || serial, brand, connectionType });
-    }
-    return devices;
+      return { serial, state: 'device', model: model.trim(), brand: brand.trim(), connectionType };
+    });
+
+    const results = await Promise.all(devicePromises);
+    return results.filter(d => d !== null);
   } catch (e) {
     return [];
   }
@@ -217,6 +211,51 @@ async function enableTcpip(serial, port = 5555) {
   }
 }
 
+async function pairDevice(ip, port, code) {
+  return new Promise((resolve) => {
+    const adb = getAdbPath();
+    if (!fs.existsSync(adb)) {
+      return resolve({ success: false, error: 'adb.exe not found' });
+    }
+
+    if (mainWindow) mainWindow.webContents.send('scrcpy-log', `[Pair] Starting: ${ip}:${port} with code ${code}`);
+
+    const child = spawn(adb, ['pair', `${ip}:${port}`, code]);
+
+    let output = '';
+    const timeout = setTimeout(() => {
+      try { child.kill(); } catch (e) {}
+      resolve({ success: false, error: 'Timed out (30s). Verify IP and Pairing Port.' });
+    }, 30000);
+
+    child.stdout.on('data', (data) => {
+      const msg = data.toString();
+      output += msg;
+      if (mainWindow) mainWindow.webContents.send('scrcpy-log', `[ADB Out] ${msg}`);
+    });
+
+    child.stderr.on('data', (data) => {
+      const msg = data.toString();
+      output += msg;
+      if (mainWindow) mainWindow.webContents.send('scrcpy-log', `[ADB Err] ${msg}`);
+    });
+
+    child.on('close', (exitCode) => {
+      clearTimeout(timeout);
+      if (output.toLowerCase().includes('successfully paired')) {
+        resolve({ success: true, output });
+      } else {
+        resolve({ success: false, error: output.trim() || `Exited with code ${exitCode}` });
+      }
+    });
+
+    child.on('error', (err) => {
+      clearTimeout(timeout);
+      resolve({ success: false, error: `Launch Error: ${err.message}` });
+    });
+  });
+}
+
 // ─── IPC handlers ────────────────────────────────────────────────────────────
 ipcMain.handle('get-devices', async () => {
   return await getConnectedDevices();
@@ -238,6 +277,25 @@ ipcMain.handle('connect-wifi', async (event, { ip, port }) => {
 
 ipcMain.handle('enable-tcpip', async (event, { serial, port }) => {
   return await enableTcpip(serial, port);
+});
+
+ipcMain.handle('pair-device', async (event, { ip, port, code }) => {
+  return await pairDevice(ip, port, code);
+});
+
+ipcMain.handle('generate-qr', async (event, data) => {
+  try {
+    return await QRCode.toDataURL(data, {
+      color: {
+        dark: '#00e5ff',
+        light: '#16161e'
+      },
+      margin: 1,
+      width: 200
+    });
+  } catch (err) {
+    throw err;
+  }
 });
 
 ipcMain.handle('check-adb', async () => {

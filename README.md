@@ -4,6 +4,8 @@
 
 Built with Electron + scrcpy. Zero cloud. Everything runs locally.
 
+### 📥 [Download Latest Release (.exe)](https://github.com/rahul-bhatt43/droidmirror/releases)
+
 ---
 
 ## ⚡ Quick Start
@@ -21,11 +23,7 @@ npm install
 Download the latest scrcpy Windows release from:
 👉 https://github.com/Genymobile/scrcpy/releases
 
-Grab `scrcpy-win64-vX.X.zip`, extract it, and copy **all files** into the `bin/` folder:
-- `scrcpy.exe`
-- `adb.exe`
-- `scrcpy-server`
-- All `.dll` files
+Grab `scrcpy-win64-vX.X.zip`, extract it, and copy **all files** into the `bin/` folder.
 
 ### 4. Enable USB Debugging on your Android phone
 - Settings → About Phone → tap **Build Number** 7 times
@@ -58,13 +56,29 @@ Connect your phone via USB, approve the RSA fingerprint prompt on your phone, th
 
 ---
 
-## 📶 WiFi Mirroring (same hotspot)
+## 📶 WiFi Mirroring (Cable-Free)
 
-1. Connect via USB first
-2. Go to **WiFi** tab → select your device → click **Enable TCP/IP**
-3. Go to your phone: **Settings → About Phone → Status → IP Address**
-4. Enter the IP in the WiFi tab and click **Connect**
-5. Unplug USB — you're wireless!
+DroidMirror supports **Android 11+ Wireless Debugging**, allowing you to connect without ever using a cable.
+
+### 1. Wireless Pairing (Android 11+)
+- Go to **WiFi** tab in DroidMirror.
+- On your phone: **Developer Options** → **Wireless Debugging** (Turn it ON).
+- Tap **"Pair device with pairing code"**.
+- In DroidMirror, enter the **IP:Port** and **Pairing Code** shown on your phone.
+- *Alternatively:* Click **"Show QR Code"** in DroidMirror and use the phone's QR scanner to set the code automatically.
+- Click **Pair Device**.
+
+### 2. Connect
+- Look at the **main** Wireless Debugging screen on your phone.
+- Enter the **Connection IP and Port** into the "Step 2 — Connect" section in DroidMirror.
+- Click **Connect**. Your phone will now appear in the **Mirror** tab with a WiFi badge!
+
+### 3. Legacy Setup (Android 10 & older)
+If you are on an older Android version:
+1. Connect via USB first.
+2. Go to **WiFi** tab → select your device → click **Enable TCP/IP**.
+3. Enter your phone's IP and click **Connect**.
+4. Unplug the cable.
 
 ---
 
@@ -81,7 +95,8 @@ droidmirror/
 │       ├── style.css
 │       └── app.js
 ├── assets/           ← App icons
-└── package.json
+├── package.json
+└── README.md
 ```
 
 ---
@@ -92,9 +107,7 @@ droidmirror/
 npm run build
 ```
 
-Output will be in the `dist/` folder as an NSIS installer.
-
-> **Note:** The `bin/` folder (with scrcpy + adb) is automatically bundled into the installer via `extraResources` in `package.json`.
+The installer will be generated in the `dist/` folder.
 
 ---
 
@@ -107,7 +120,8 @@ Output will be in the `dist/` folder as an NSIS installer.
 
 ---
 
-## 🙏 Credits
+## 🙏 Credits & Attribution
 
+- **Developer:** [rahul-bhatt43](https://github.com/rahul-bhatt43)
 - [scrcpy](https://github.com/Genymobile/scrcpy) by Genymobile — the magic engine behind it all
 - [Electron](https://www.electronjs.org/)

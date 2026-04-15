@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DroidMirror</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -177,17 +177,59 @@
       <section class="tab" id="tab-wifi">
         <div class="tab-header">
           <h1 class="tab-title">WiFi Connect</h1>
-          <p class="tab-sub">Mirror wirelessly on the same network (hotspot)</p>
+          <p class="tab-sub">Mirror wirelessly on the same network</p>
+        </div>
+
+        <!-- NEW: Wireless Pairing (Android 11+) -->
+        <div class="section-card premium-border">
+          <div class="card-header">
+            <span class="card-title">Wireless Pairing (Android 11+)</span>
+            <span class="badge primary">Cable-Free</span>
+          </div>
+          <p class="card-desc">Go to <b>Developer Options</b> → <b>Wireless Debugging</b> → <b>Pair device with pairing code</b>. Enter the details below.</p>
+          <div class="pairing-grid">
+            <div class="row-group">
+              <div class="input-wrapper" style="flex:2">
+                <label>Pairing IP & Port</label>
+                <input class="input-field" id="pair-ip-full" type="text" placeholder="192.168.1.5:44331" />
+              </div>
+              <div class="input-wrapper" style="flex:1">
+                <label>Pairing Code</label>
+                <input class="input-field" id="pair-code" type="text" placeholder="6 digits" />
+              </div>
+            </div>
+            <div class="row-group">
+              <button class="btn-primary" id="pair-btn" style="flex:1">Pair Device</button>
+              <button class="btn-secondary" id="show-qr-btn">Show QR Code</button>
+            </div>
+          </div>
+          <div class="msg-area" id="pair-msg"></div>
+          
+          <div id="qr-modal" class="modal hidden">
+            <div class="modal-content">
+              <h3>Scan with Phone</h3>
+              <p>Go to Wireless Debugging → Pair with QR code</p>
+              <div id="qr-container">
+                <img id="qr-img" src="" alt="Pairing QR" style="display:none" />
+                <div id="qr-loading">Generating...</div>
+              </div>
+              <button class="btn-secondary small" id="close-qr-btn">Close</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-divider">
+          <span>OR</span>
         </div>
 
         <div class="section-card">
-          <div class="card-header"><span class="card-title">Step 1 — Enable TCP/IP (USB first)</span></div>
-          <p class="card-desc">Connect via USB first, select device below, then switch to TCP/IP mode.</p>
+          <div class="card-header"><span class="card-title">Legacy Setup (Connect USB once)</span></div>
+          <p class="card-desc">For older Android versions: Connect via USB first, select device, then enable TCP/IP.</p>
           <div class="row-group">
             <select class="input-field" id="wifi-device-select" style="flex:1">
               <option value="">Select USB device…</option>
             </select>
-            <button class="btn-secondary" id="tcpip-btn">Enable TCP/IP (5555)</button>
+            <button class="btn-secondary" id="tcpip-btn">Enable TCP/IP</button>
           </div>
         </div>
 

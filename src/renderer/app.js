@@ -70,22 +70,23 @@ function renderDevices(devList) {
 
   const usbDevices = devList.filter(d => d.connectionType === 'usb');
 
-  if (usbDevices.length === 0) {
+  if (devList.length === 0) {
     deviceList.innerHTML = `
       <div class="device-empty">
         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
           <rect x="5" y="2" width="14" height="20" rx="2"/>
           <line x1="12" y1="18" x2="12.01" y2="18"/>
         </svg>
-        <p>No USB devices found</p>
-        <small>Connect your phone via USB and enable USB Debugging</small>
+        <p>No devices connected</p>
+        <small>Connect via USB or WiFi to start mirroring</small>
       </div>`;
     selectedDevice = null;
     startBtn.disabled = true;
     return;
   }
 
-  usbDevices.forEach(dev => {
+  devList.forEach(dev => {
+    const isUsb = dev.connectionType === 'usb';
     const item = document.createElement('div');
     item.className = 'device-item' + (selectedDevice?.serial === dev.serial ? ' selected' : '');
     item.innerHTML = `
@@ -99,7 +100,7 @@ function renderDevices(devList) {
         <div class="device-name">${dev.brand ? dev.brand + ' ' : ''}${dev.model}</div>
         <div class="device-serial">${dev.serial}</div>
       </div>
-      <span class="device-badge usb">USB</span>
+      <span class="device-badge ${isUsb ? 'usb' : 'wifi'}">${isUsb ? 'USB' : 'WiFi'}</span>
     `;
     item.addEventListener('click', () => {
       selectedDevice = dev;
@@ -111,8 +112,8 @@ function renderDevices(devList) {
   });
 
   // auto-select if only one
-  if (usbDevices.length === 1 && !selectedDevice) {
-    selectedDevice = usbDevices[0];
+  if (devList.length === 1 && !selectedDevice) {
+    selectedDevice = devList[0];
     deviceList.querySelector('.device-item')?.classList.add('selected');
   }
 
@@ -288,6 +289,90 @@ $('wifi-connect-btn').addEventListener('click', async () => {
     msg.className = 'msg-area err';
     msg.textContent = '✗ ' + res.error;
   }
+});
+
+// ── NEW: Wireless Pairing (Android 11+) ─────────────────────────
+$('pair-btn').addEventListener('click', async () => {
+  const fullIp = $('pair-ip-full').value.trim();
+  const code = $('pair-code').value.trim();
+  const msg = $('pair-msg');
+
+  if (!fullIp || !code) {
+    msg.className = 'msg-area err';
+    msg.textContent = 'Please fill in IP:Port and Pairing Code.';
+    return;
+  }
+
+  // Split IP and Port if colon exists
+  let ip, port;
+  if (fullIp.includes(':')) {
+    [ip, port] = fullIp.split(':');
+  } else {
+    msg.className = 'msg-area err';
+    msg.textContent = 'Please use IP:Port format (e.g., 192.168.1.5:44321).';
+    return;
+  }
+
+  msg.className = 'msg-area';
+  msg.textContent = 'Pairing device… (Check log for details)';
+  appendLog(`[Local] Starting pair-device IPC for ${ip}:${port}…`);
+
+  try {
+    const res = await window.electronAPI.pairDevice({ ip, port, code });
+    appendLog(`[Local] IPC resolved: ${JSON.stringify(res)}`);
+
+    if (res.success) {
+      msg.className = 'msg-area ok';
+      msg.textContent = '✓ Successfully paired!';
+      appendLog('Device paired successfully!', 'ok');
+      
+      // Auto-fill connection fields (using IP from pairing)
+      $('wifi-ip').value = ip;
+      msg.innerHTML += '<br><small>Now enter the **Connection Port** (from main screen) below to connect.</small>';
+    } else {
+      msg.className = 'msg-area err';
+      msg.textContent = '✗ Pairing failed. Verify IP:Port and Code.';
+      appendLog('Pairing failed: ' + res.error, 'err');
+    }
+  } catch (err) {
+    appendLog(`[Local] Error during IPC: ${err.message}`, 'err');
+    msg.className = 'msg-area err';
+    msg.textContent = '✗ Error calling pairing bridge.';
+  }
+});
+
+// QR Modal logic
+$('show-qr-btn').addEventListener('click', async () => {
+  const modal = $('qr-modal');
+  const img = $('qr-img');
+  const loading = $('qr-loading');
+  const code = Math.floor(100000 + Math.random() * 900000).toString(); // random 6 digits
+  
+  // Update the pairing code field with the one from QR
+  $('pair-code').value = code;
+  
+  // Standard ADB QR format: WIFI:T:ADB;S:DroidMirror;P:[code];;
+  const qrData = `WIFI:T:ADB;S:DroidMirror;P:${code};;`;
+  
+  modal.classList.remove('hidden');
+  img.style.display = 'none';
+  loading.style.display = 'block';
+  loading.textContent = 'Generating locally...';
+  
+  try {
+    const dataUrl = await window.electronAPI.generateQR(qrData);
+    loading.style.display = 'none';
+    img.src = dataUrl;
+    img.style.display = 'block';
+    appendLog(`QR Code generated with pairing code: ${code}`, 'ok');
+  } catch (e) {
+    loading.textContent = 'Failed to generate QR: ' + e.message;
+    appendLog('QR Error: ' + e.message, 'err');
+  }
+});
+
+$('close-qr-btn').addEventListener('click', () => {
+  $('qr-modal').classList.add('hidden');
 });
 
 // ── Settings slider ─────────────────────────────────────────────

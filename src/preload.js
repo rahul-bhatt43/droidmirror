@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // WiFi
   connectWifi: (ip, port) => ipcRenderer.invoke('connect-wifi', { ip, port }),
   enableTcpip: (serial, port) => ipcRenderer.invoke('enable-tcpip', { serial, port }),
+  pairDevice: ({ ip, port, code }) => ipcRenderer.invoke('pair-device', { ip, port, code }),
+  generateQR: (data) => ipcRenderer.invoke('generate-qr', data),
 
   // Setup
   checkAdb: () => ipcRenderer.invoke('check-adb'),

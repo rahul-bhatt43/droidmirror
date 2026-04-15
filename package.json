@@ -24,7 +24,9 @@
       {
         "from": "bin/",
         "to": "bin/",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "files": [
@@ -34,14 +36,21 @@
       "package.json"
     ]
   },
-  "keywords": ["android", "mirror", "scrcpy", "adb", "electron"],
-  "author": "DroidMirror",
+  "keywords": [
+    "android",
+    "mirror",
+    "scrcpy",
+    "adb",
+    "electron"
+  ],
+  "author": "rahul-bhatt43",
   "license": "MIT",
   "devDependencies": {
     "electron": "^28.0.0",
     "electron-builder": "^24.0.0"
   },
   "dependencies": {
-    "node-pty": "^1.0.0"
+    "node-pty": "^1.0.0",
+    "qrcode": "^1.5.4"
   }
 }
