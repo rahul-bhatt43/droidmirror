@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DroidMirror</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Title Bar -->
+  <div class="titlebar" id="titlebar">
+    <div class="titlebar-left">
+      <div class="app-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="5" y="2" width="14" height="20" rx="2" stroke="#00e5ff" stroke-width="1.5"/>
+          <circle cx="12" cy="18.5" r="1" fill="#00e5ff"/>
+          <line x1="9" y1="5" x2="15" y2="5" stroke="#00e5ff" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M20 8 L24 6 L24 18 L20 16" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round"/>
+          <rect x="0" y="9" width="5" height="6" rx="1" fill="#7c3aed"/>
+        </svg>
+      </div>
+      <span class="app-name">DroidMirror</span>
+    </div>
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-controls">
+      <button class="wc-btn" id="btn-min" title="Minimize">&#8722;</button>
+      <button class="wc-btn" id="btn-max" title="Maximize">&#9633;</button>
+      <button class="wc-btn close" id="btn-close" title="Close">&#10005;</button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <nav class="sidebar-nav">
+        <button class="nav-btn active" data-tab="mirror">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+            </svg>
+          </span>
+          <span class="nav-label">Mirror</span>
+        </button>
+        <button class="nav-btn" data-tab="wifi">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+              <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+              <circle cx="12" cy="20" r="1" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="nav-label">WiFi</span>
+        </button>
+        <button class="nav-btn" data-tab="settings">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </span>
+          <span class="nav-label">Settings</span>
+        </button>
+        <button class="nav-btn" data-tab="setup">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </span>
+          <span class="nav-label">Setup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span class="status-text" id="status-text">Idle</span>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="content">
+
+      <!-- ── Mirror Tab ─────────────────────────────────────── -->
+      <section class="tab active" id="tab-mirror">
+        <div class="tab-header">
+          <h1 class="tab-title">USB Mirror</h1>
+          <p class="tab-sub">Connect your Android phone via USB cable and start mirroring</p>
+        </div>
+
+        <!-- Setup warning banner -->
+        <div class="banner warning" id="setup-banner" style="display:none">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="setup-banner-text">ADB / scrcpy not found.</span>
+          <button class="banner-action" id="go-setup-btn">Go to Setup →</button>
+        </div>
+
+        <!-- Device list -->
+        <div class="section-card">
+          <div class="card-header">
+            <span class="card-title">Connected Devices</span>
+            <button class="icon-btn" id="refresh-btn" title="Refresh">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+              </svg>
+            </button>
+          </div>
+          <div class="device-list" id="device-list">
+            <div class="device-empty" id="device-empty">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+              <p>No devices found</p>
+              <small>Connect your phone via USB and enable USB Debugging</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick launch -->
+        <div class="section-card" id="launch-card">
+          <div class="card-header">
+            <span class="card-title">Quick Launch</span>
+          </div>
+          <div class="quick-opts">
+            <label class="opt-chip">
+              <input type="checkbox" id="opt-stay-awake" checked>
+              <span>Stay Awake</span>
+            </label>
+            <label class="opt-chip">
+              <input type="checkbox" id="opt-screen-off">
+              <span>Screen Off</span>
+            </label>
+            <label class="opt-chip">
+              <input type="checkbox" id="opt-no-audio">
+              <span>No Audio</span>
+            </label>
+            <label class="opt-chip">
+              <input type="checkbox" id="opt-fullscreen">
+              <span>Fullscreen</span>
+            </label>
+          </div>
+          <div class="launch-row">
+            <button class="btn-primary" id="start-btn" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Start Mirroring
+            </button>
+            <button class="btn-danger hidden" id="stop-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+              Stop
+            </button>
+          </div>
+        </div>
+
+        <!-- Log -->
+        <div class="section-card">
+          <div class="card-header">
+            <span class="card-title">Log</span>
+            <button class="icon-btn" id="clear-log-btn" title="Clear log">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+          <div class="log-box" id="log-box">
+            <span class="log-hint">Mirror activity will appear here…</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── WiFi Tab ──────────────────────────────────────── -->
+      <section class="tab" id="tab-wifi">
+        <div class="tab-header">
+          <h1 class="tab-title">WiFi Connect</h1>
+          <p class="tab-sub">Mirror wirelessly on the same network (hotspot)</p>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">Step 1 — Enable TCP/IP (USB first)</span></div>
+          <p class="card-desc">Connect via USB first, select device below, then switch to TCP/IP mode.</p>
+          <div class="row-group">
+            <select class="input-field" id="wifi-device-select" style="flex:1">
+              <option value="">Select USB device…</option>
+            </select>
+            <button class="btn-secondary" id="tcpip-btn">Enable TCP/IP (5555)</button>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">Step 2 — Connect via IP</span></div>
+          <p class="card-desc">Find your phone's IP in Settings → About → Status. Then connect.</p>
+          <div class="row-group">
+            <input class="input-field" id="wifi-ip" type="text" placeholder="192.168.x.x" style="flex:2" />
+            <input class="input-field" id="wifi-port" type="number" value="5555" style="flex:1; max-width:90px" />
+            <button class="btn-primary" id="wifi-connect-btn">Connect</button>
+          </div>
+          <div class="msg-area" id="wifi-msg"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">WiFi Devices</span></div>
+          <div class="device-list" id="wifi-device-list">
+            <div class="device-empty">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.3">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>
+              </svg>
+              <p>No WiFi devices paired</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Settings Tab ──────────────────────────────────── -->
+      <section class="tab" id="tab-settings">
+        <div class="tab-header">
+          <h1 class="tab-title">Settings</h1>
+          <p class="tab-sub">Customize your mirror session</p>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">Video</span></div>
+          <div class="setting-grid">
+            <div class="setting-row">
+              <label class="setting-label">
+                Max Resolution
+                <small>0 = native</small>
+              </label>
+              <div class="setting-ctrl">
+                <input type="range" id="s-maxsize" min="0" max="1920" step="120" value="0" class="slider" />
+                <span class="slider-val" id="s-maxsize-val">Native</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label">
+                Bitrate
+                <small>Higher = better quality</small>
+              </label>
+              <select class="input-field small" id="s-bitrate">
+                <option value="2M">2 Mbps</option>
+                <option value="4M">4 Mbps</option>
+                <option value="8M" selected>8 Mbps</option>
+                <option value="16M">16 Mbps</option>
+                <option value="32M">32 Mbps</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label">
+                Max FPS
+              </label>
+              <select class="input-field small" id="s-fps">
+                <option value="30">30 fps</option>
+                <option value="60" selected>60 fps</option>
+                <option value="120">120 fps</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label class="setting-label">Rotation</label>
+              <select class="input-field small" id="s-rotation">
+                <option value="0">Auto</option>
+                <option value="1">90°</option>
+                <option value="2">180°</option>
+                <option value="3">270°</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">Window</span></div>
+          <div class="setting-grid">
+            <div class="setting-row">
+              <label class="setting-label">Window Title</label>
+              <input type="text" class="input-field small" id="s-title" value="DroidMirror" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Setup Tab ────────────────────────────────────── -->
+      <section class="tab" id="tab-setup">
+        <div class="tab-header">
+          <h1 class="tab-title">Setup Guide</h1>
+          <p class="tab-sub">Get your environment ready in minutes</p>
+        </div>
+
+        <div class="section-card" id="setup-check-card">
+          <div class="card-header">
+            <span class="card-title">Environment Check</span>
+            <button class="btn-secondary small" id="recheck-btn">Re-check</button>
+          </div>
+          <div class="check-list" id="check-list">
+            <div class="check-item" id="chk-adb">
+              <span class="chk-icon pending">⋯</span>
+              <div>
+                <span class="chk-label">ADB (adb.exe)</span>
+                <span class="chk-path" id="chk-adb-path"></span>
+              </div>
+            </div>
+            <div class="check-item" id="chk-scrcpy">
+              <span class="chk-icon pending">⋯</span>
+              <div>
+                <span class="chk-label">scrcpy (scrcpy.exe)</span>
+                <span class="chk-path" id="chk-scrcpy-path"></span>
+              </div>
+            </div>
+          </div>
+          <button class="btn-secondary" id="open-bin-btn" style="margin-top:12px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Open bin/ Folder
+          </button>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">Installation Steps</span></div>
+          <ol class="guide-steps">
+            <li>
+              <strong>Download scrcpy</strong> — go to
+              <a href="https://github.com/Genymobile/scrcpy/releases" class="link">github.com/Genymobile/scrcpy/releases</a>
+              and grab the Windows zip (e.g. <code>scrcpy-win64-v3.x.zip</code>).
+            </li>
+            <li>
+              <strong>Extract the zip</strong> and copy <code>scrcpy.exe</code>, <code>adb.exe</code>, and all <code>.dll</code> files into the <code>bin/</code> folder of this app (click "Open bin/ Folder" above).
+            </li>
+            <li>
+              <strong>Enable USB Debugging</strong> on your Android phone:
+              <ul>
+                <li>Settings → About Phone → tap Build Number 7 times</li>
+                <li>Settings → Developer Options → USB Debugging ✓</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Connect via USB</strong> and authorize the RSA fingerprint when prompted on your phone.
+            </li>
+            <li>
+              Go back to <strong>Mirror</strong> tab and hit <strong>Start Mirroring</strong>!
+            </li>
+          </ol>
+        </div>
+
+        <div class="section-card">
+          <div class="card-header"><span class="card-title">Controls (when mirroring)</span></div>
+          <div class="controls-grid">
+            <div class="ctrl-row"><kbd>Ctrl+H</kbd><span>Home</span></div>
+            <div class="ctrl-row"><kbd>Ctrl+B</kbd><span>Back</span></div>
+            <div class="ctrl-row"><kbd>Ctrl+S</kbd><span>App Switcher</span></div>
+            <div class="ctrl-row"><kbd>Ctrl+N</kbd><span>Notifications</span></div>
+            <div class="ctrl-row"><kbd>Ctrl+P</kbd><span>Power</span></div>
+            <div class="ctrl-row"><kbd>Ctrl+F</kbd><span>Toggle Fullscreen</span></div>
+            <div class="ctrl-row"><kbd>Mouse click</kbd><span>Tap</span></div>
+            <div class="ctrl-row"><kbd>Mouse drag</kbd><span>Swipe</span></div>
+            <div class="ctrl-row"><kbd>Scroll wheel</kbd><span>Scroll</span></div>
+            <div class="ctrl-row"><kbd>Right-click drag</kbd><span>Two-finger pinch</span></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
